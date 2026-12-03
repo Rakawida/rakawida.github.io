@@ -392,7 +392,7 @@
         return item["Batch"] || item["Batch No"] || item["Lot"] || item["Lot No"] || item["Lot Number"] || "";
     }
 
-    // Render tabel preview di layar komputer
+    // Render tabel preview di layar komputer (dibatasi 15 baris pertama)
     function renderTable(data) {
         const tbody = document.getElementById('tableBody');
         tbody.innerHTML = '';
@@ -405,7 +405,10 @@
             return;
         }
 
-        data.forEach((item, index) => {
+        // Ambil maksimal 15 baris pertama khusus untuk preview layar
+        const previewData = data.slice(0, 15);
+
+        previewData.forEach((item, index) => {
             const tr = document.createElement('tr');
             
             let qtyOnHand = item["QTY On Hand"] !== undefined && item["QTY On Hand"] !== "" ? item["QTY On Hand"] : "0";
@@ -428,57 +431,18 @@
             `;
             tbody.appendChild(tr);
         });
-    }
 
-    document.getElementById('blindCountToggle').addEventListener('change', function() {
-        if (filteredData.length > 0) renderTable(filteredData);
-    });
-
-    function exportToExcel() {
-        if (filteredData.length === 0) {
-            alert("Tidak ada data untuk didownload.");
-            return;
+        // Tambahkan baris informasi jika total data lebih dari 15 baris
+        if (data.length > 15) {
+            const infoTr = document.createElement('tr');
+            infoTr.innerHTML = `
+                <td colspan="11" class="text-center py-2 bg-light text-muted fst-italic">
+                    Menampilkan 15 dari <strong>${data.length}</strong> total line hasil filter & sort. Semua <strong>${data.length}</strong> line tetap akan diproses saat Print atau Download Excel.
+                </td>
+            `;
+            tbody.appendChild(infoTr);
         }
-        const isBlind = document.getElementById('blindCountToggle').checked;
-        const show2ndCount = document.getElementById('secondCountToggle').checked;
-        const useExpired = isExpiredLayout();
-
-        const exportData = filteredData.map((item, index) => {
-            let qtyOnHand = item["QTY On Hand"] !== undefined ? item["QTY On Hand"] : "";
-            if (isBlind) qtyOnHand = "BLIND COUNT";
-
-            let rowObj = {
-                "No.": index + 1,
-                "Location": item["Location ID"] || "",
-                "SKU": item["SKU"] || "",
-                "Description": item["SKU Descr(L)"] || "",
-                "Trace ID": item["Trace ID"] || ""
-            };
-
-            if (useExpired) {
-                rowObj["Expired"] = item["Expiration Date"] || "";
-            } else {
-                rowObj["Batch"] = getBatchValue(item);
-            }
-
-            rowObj["UOM"] = item["UOM"] || "";
-            rowObj["Qty On hand"] = qtyOnHand;
-            rowObj["1st Count"] = "";
-
-            if (show2ndCount) {
-                rowObj["2nd Count"] = "";
-            }
-
-            rowObj["Remark"] = "";
-            return rowObj;
-        });
-
-        const worksheet = XLSX.utils.json_to_sheet(exportData);
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Count_Sheet");
-        XLSX.writeFile(workbook, "Count_Sheet_Export.xlsx");
     }
-
     // Membangun halaman cetak per 25 baris secara utuh
     function triggerPrint() {
         if (filteredData.length === 0) {
