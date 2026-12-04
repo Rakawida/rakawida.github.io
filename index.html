@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Count Sheet Generator</title>
+    <title>Count Sheet Module</title>
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- SheetJS -->
@@ -27,7 +27,6 @@
         .table-container { background: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
         .hide-2nd .col-2nd { display: none !important; }
 
-        /* Container khusus print disembunyikan saat tampilan layar biasa */
         #printContainer { display: none; }
 
         /* ==============================================================
@@ -43,10 +42,9 @@
             
             #printContainer { display: block !important; width: 100%; }
 
-            /* Setiap halaman A4 dibungkus dalam .print-page */
             .print-page {
                 width: 100%;
-                height: 196mm; /* Tinggi pas area cetak A4 Landscape (210mm - margin) */
+                height: 196mm;
                 display: flex;
                 flex-direction: column;
                 justify-content: space-between;
@@ -59,17 +57,15 @@
                 break-after: auto;
             }
 
-            /* Header Dokumen */
-            .doc-header { width: 100%; margin-bottom: 6px; }
+            .doc-header { width: 100%; margin-bottom: 5px; }
             .doc-title { text-align: center; font-size: 15px; font-weight: 800; border-bottom: 1.5px solid #000; padding-bottom: 2px; margin-bottom: 2px; letter-spacing: 0.5px; }
-            .doc-subtitle { text-align: center; font-size: 10px; font-weight: 700; margin-bottom: 8px; }
+            .doc-subtitle { text-align: center; font-size: 10px; font-weight: 700; margin-bottom: 6px; }
             .doc-meta { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 700; }
             .doc-meta-col { width: 42%; }
-            .doc-meta-row { display: flex; margin-bottom: 4px; align-items: flex-end; }
+            .doc-meta-row { display: flex; margin-bottom: 3px; align-items: flex-end; }
             .doc-meta-label { width: 95px; }
             .doc-meta-line { flex: 1; border-bottom: 1px solid #000; padding-left: 5px; min-height: 13px; }
 
-            /* Tabel Cetak Presisi */
             .print-table-wrap { flex: 1; width: 100%; }
             .print-table {
                 width: 100%;
@@ -84,46 +80,44 @@
                 font-weight: 800 !important;
                 text-align: center !important;
                 vertical-align: middle !important;
-                padding: 4px 3px !important;
-                height: 26px !important;
+                padding: 3px 3px !important;
+                height: 24px !important;
                 line-height: 1.15 !important;
             }
             .print-table td {
                 border: 1px solid #000 !important;
                 color: #000 !important;
-                font-size: 8.5px !important;
+                font-size: 9.5px !important;
                 font-weight: 400 !important;
                 vertical-align: middle !important;
                 padding: 0 5px !important;
-                height: 22.5px !important; /* 25 baris x 22.5px = 562.5px (pas tanpa terpotong) */
-                max-height: 22.5x !important;
+                height: 23px !important;
+                max-height: 23px !important;
                 line-height: 1.1 !important;
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
             }
 
-            /* Proporsi Lebar Kolom (Total 100%) sesuai contoh gambar */
             .w-no     { width: 3.5%; }
-            .w-loc    { width: 9%; }
+            .w-loc    { width: 9.5%; }
             .w-sku    { width: 13.5%; }
-            .w-desc   { width: 26%; }
-            .w-trace  { width: 10.5%; }
+            .w-desc   { width: 28%; }
+            .w-trace  { width: 10%; }
             .w-dyn    { width: 8.5%; }
             .w-uom    { width: 4.5%; }
             .w-qty    { width: 6%; }
             .w-count  { width: 6.5%; }
             .w-remark { width: 12%; }
 
-            /* Footer Dokumen di bagian paling bawah setiap halaman */
             .doc-footer {
                 width: 100%;
                 border-top: 1px dashed #888;
-                padding-top: 4px;
-                margin-top: 6px;
+                padding-top: 3px;
+                margin-top: 4px;
                 text-align: right;
                 font-size: 8px;
-                line-height: 1.35;
+                line-height: 1.3;
                 color: #222;
             }
         }
@@ -210,18 +204,17 @@
 
         <div class="mt-4 pt-3 border-top d-flex justify-content-between">
             <div>
-                <button class="btn btn-primary" onclick="applyFilters()">Terapkan Filter & Sort</button>
-                <button class="btn btn-light ms-2 border" onclick="resetFilters()">Reset</button>
+                <button type="button" class="btn btn-primary" onclick="applyFilters()">Terapkan Filter & Sort</button>
+                <button type="button" class="btn btn-light ms-2 border" onclick="resetFilters()">Reset</button>
             </div>
             <div>
-                <button class="btn btn-outline-success bg-white px-4 me-2" onclick="exportToExcel()">Download Excel</button>
-                <button class="btn btn-dark px-4" onclick="triggerPrint()">Print</button>
+                <button type="button" class="btn btn-outline-success bg-white px-4 me-2" onclick="exportToExcel()">Download Excel</button>
+                <button type="button" class="btn btn-dark px-4" onclick="triggerPrint()">Print</button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Preview Tabel di Layar Monitor -->
 <div class="container-fluid px-0" id="screenTableContainer">
     <div class="table-container table-responsive">
         <table class="table table-bordered table-hover mb-0" id="countsheetTable">
@@ -240,14 +233,11 @@
                     <th class="text-center">Remark</th>
                 </tr>
             </thead>
-            <tbody id="tableBody">
-                <!-- Data preview layar -->
-            </tbody>
+            <tbody id="tableBody"></tbody>
         </table>
     </div>
 </div>
 
-<!-- Container Khusus Print (Di-generate otomatis per 25 baris) -->
 <div id="printContainer"></div>
 
 <script>
@@ -392,7 +382,6 @@
         return item["Batch"] || item["Batch No"] || item["Lot"] || item["Lot No"] || item["Lot Number"] || "";
     }
 
-    // Render tabel preview di layar komputer (dibatasi 15 baris pertama)
     function renderTable(data) {
         const tbody = document.getElementById('tableBody');
         tbody.innerHTML = '';
@@ -405,7 +394,6 @@
             return;
         }
 
-        // Ambil maksimal 15 baris pertama khusus untuk preview layar
         const previewData = data.slice(0, 15);
 
         previewData.forEach((item, index) => {
@@ -432,7 +420,6 @@
             tbody.appendChild(tr);
         });
 
-        // Tambahkan baris informasi jika total data lebih dari 15 baris
         if (data.length > 15) {
             const infoTr = document.createElement('tr');
             infoTr.innerHTML = `
@@ -443,7 +430,65 @@
             tbody.appendChild(infoTr);
         }
     }
-    // Membangun halaman cetak per 25 baris secara utuh
+
+    document.getElementById('blindCountToggle').addEventListener('change', function() {
+        if (filteredData.length > 0) renderTable(filteredData);
+    });
+
+    function exportToExcel() {
+        try {
+            if (typeof XLSX === 'undefined') {
+                alert("Library Excel (SheetJS) gagal dimuat. Pastikan koneksi internet aktif saat membuka halaman.");
+                return;
+            }
+            if (filteredData.length === 0) {
+                alert("Tidak ada data untuk didownload.");
+                return;
+            }
+
+            const isBlind = document.getElementById('blindCountToggle').checked;
+            const show2ndCount = document.getElementById('secondCountToggle').checked;
+            const useExpired = isExpiredLayout();
+
+            const exportData = filteredData.map((item, index) => {
+                let qtyOnHand = item["QTY On Hand"] !== undefined ? item["QTY On Hand"] : "";
+                if (isBlind) qtyOnHand = "BLIND COUNT";
+
+                let rowObj = {
+                    "No.": index + 1,
+                    "Location": item["Location ID"] || "",
+                    "SKU": item["SKU"] || "",
+                    "Description": item["SKU Descr(L)"] || "",
+                    "Trace ID": item["Trace ID"] || ""
+                };
+
+                if (useExpired) {
+                    rowObj["Expired"] = item["Expiration Date"] || "";
+                } else {
+                    rowObj["Batch"] = getBatchValue(item);
+                }
+
+                rowObj["UOM"] = item["UOM"] || "";
+                rowObj["Qty On hand"] = qtyOnHand;
+                rowObj["1st Count"] = "";
+
+                if (show2ndCount) {
+                    rowObj["2nd Count"] = "";
+                }
+
+                rowObj["Remark"] = "";
+                return rowObj;
+            });
+
+            const worksheet = XLSX.utils.json_to_sheet(exportData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Count_Sheet");
+            XLSX.writeFile(workbook, "Count_Sheet_Export.xlsx");
+        } catch (err) {
+            alert("Terjadi kesalahan saat export Excel: " + err.message);
+        }
+    }
+
     function triggerPrint() {
         if (filteredData.length === 0) {
             alert("Tidak ada data untuk dicetak.");
@@ -508,7 +553,6 @@
             const pageHTML = `
                 <div class="print-page">
                     <div>
-                        <!-- Header Dokumen -->
                         <div class="doc-header">
                             <div class="doc-title">CYCLE COUNT SHEET</div>
                             <div class="doc-subtitle">PT CIPTA MAPAN LOGISTIK / LINC LOGISTICS</div>
@@ -540,7 +584,6 @@
                             </div>
                         </div>
 
-                        <!-- Tabel Data -->
                         <div class="print-table-wrap">
                             <table class="print-table">
                                 <thead>
@@ -565,10 +608,9 @@
                         </div>
                     </div>
 
-                    <!-- Footer Halaman -->
                     <div class="doc-footer">
-                        <div>Print date: ${footerDateStr} | Page ${currentPagePad} of ${totalPagesPad}</div>
-                        <div>Note: Isi kolom Qty Actual dan Remark sesuai hasil count manual.</div>
+                        <div>Print date: ${footerDateStr} | Halaman ${currentPagePad} of ${totalPagesPad}</div>
+                        <div>Catatan: Isi kolom Qty Actual dan Remark sesuai hasil count manual.</div>
                         <div>PT. CIPTA MAPAN LOGISTIK | SITE JABABEKA</div>
                     </div>
                 </div>
